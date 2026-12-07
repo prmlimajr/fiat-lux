@@ -1,0 +1,19 @@
+#token-hud .control-icon.fiat-lux-toggle.active {
+  color: #ffd56b;
+  border-color: #ffb347;
+  box-shadow: 0 0 8px #ffb347;
+}
+
+#token-hud .control-icon.fiat-lux-toggle.active i {
+  text-shadow: 0 0 6px #ffd56b;
+}
+
+.fiat-lux-dialog .form-group input[type="number"] {
+  max-width: 6rem;
+}
+
+.fiat-lux-dialog .hint {
+  font-size: 0.85em;
+  opacity: 0.8;
+  margin: 0.25rem 0 0.5rem;
+}
