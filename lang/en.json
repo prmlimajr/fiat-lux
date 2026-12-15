@@ -22,18 +22,8 @@
   "FIAT-LUX.Settings.PlayersCanUse.Name": "Players can use",
   "FIAT-LUX.Settings.PlayersCanUse.Hint": "Show the button to players on tokens they own. If disabled, only the GM sees it.",
   "FIAT-LUX.InvalidRadius": "Enter valid radii (numbers greater than or equal to zero).",
-  "FIAT-LUX.Dialog.Wheel": "Color wheel",
-  "FIAT-LUX.Dialog.Eyedropper": "Eyedropper: pick a color from anywhere on screen",
   "FIAT-LUX.Dialog.Alpha": "Color intensity",
   "FIAT-LUX.Settings.Alpha.Name": "Default color intensity",
   "FIAT-LUX.Settings.Alpha.Hint": "How strongly the color tints the light (0 = no tint, 1 = full color).",
-  "FIAT-LUX.Swatch.Torch": "Torch",
-  "FIAT-LUX.Swatch.Candle": "Candle",
-  "FIAT-LUX.Swatch.Lantern": "Lantern",
-  "FIAT-LUX.Swatch.Fire": "Fire",
-  "FIAT-LUX.Swatch.Moonlight": "Moonlight",
-  "FIAT-LUX.Swatch.Arcane": "Arcane",
-  "FIAT-LUX.Swatch.WillOWisp": "Will-o'-wisp",
-  "FIAT-LUX.Swatch.Shadow": "Shadow",
-  "FIAT-LUX.Swatch.Infernal": "Infernal"
+  "FIAT-LUX.Dialog.Picker": "Open color picker"
 }

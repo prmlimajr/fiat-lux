@@ -8,11 +8,7 @@ Módulo para **Foundry VTT** que adiciona um botão no HUD do token para fazê-l
 - **Vários tokens de uma vez**: com vários tokens selecionados, todos acendem ou apagam juntos.
 - **A luz original volta ao apagar**: se o token já tinha uma luz configurada, ela é restaurada quando você apaga a do Fiat Lux.
 - **Configuração por token**: cada token guarda seu próprio raio, cor e intensidade.
-- **Escolha de cor fácil**:
-  - campo HEX com uma amostra da cor atual;
-  - roda de cores, que abre e fecha;
-  - cores prontas (Tocha, Vela, Lampião, Fogo, Luar, Arcano, Fogo-fátuo, Sombrio, Infernal);
-  - conta-gotas para pegar uma cor de qualquer lugar da tela.
+- **Escolha de cor fácil**: digite o HEX ou use o seletor de cor completo do sistema; os dois ficam sempre em sincronia.
 - **Barra de intensidade da cor**, que controla quanto a cor tinge a luz.
 - **Animação** opcional: tocha, pulsar ou chama.
 - Interface em **português** e **inglês**.
@@ -39,7 +35,7 @@ Depois ative o módulo no mundo, em **Game Settings → Manage Modules**.
 A janela de configuração tem:
 
 - **Luz plena** e **Penumbra**: os raios, em unidades da cena (metros, pés etc.). A penumbra deve ser maior ou igual à luz plena.
-- **Cor**: digite o HEX ou use a amostra, a roda de cores, as cores prontas ou o conta-gotas. Deixe o campo vazio para uma luz sem cor.
+- **Cor**: digite o HEX ou clique no quadrado ao lado para abrir o seletor de cor. Escolher uma cor no seletor preenche o HEX, e digitar um HEX válido atualiza o seletor. Deixe o campo vazio para uma luz sem cor.
 - **Intensidade da cor**: de 0% (sem tingir) a 100% (cor máxima).
 
 E dois botões:
@@ -47,7 +43,7 @@ E dois botões:
 - **Acender** salva a configuração e acende a luz.
 - **Salvar** só guarda a configuração. Se a luz já estiver acesa, ela é atualizada na hora.
 
-> O conta-gotas funciona no aplicativo do Foundry, no Chrome e no Edge. No Firefox e no Safari o navegador não oferece esse recurso, então o botão não aparece.
+> O seletor de cor é o do próprio navegador ou do aplicativo do Foundry, então a aparência varia. No aplicativo do Foundry, no Chrome e no Edge ele já inclui um conta-gotas.
 
 ## Configurações do módulo
 

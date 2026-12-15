@@ -183,154 +183,46 @@ async function saveRadius(tokenOrDoc, config, { light = false } = {}) {
 /*  Diálogo de raio                             */
 /* -------------------------------------------- */
 
-/** Cores prontas para os casos mais comuns. */
-const SWATCHES = [
-  { color: "#ffb347", label: "FIAT-LUX.Swatch.Torch" },
-  { color: "#ffd27f", label: "FIAT-LUX.Swatch.Candle" },
-  { color: "#fff4d6", label: "FIAT-LUX.Swatch.Lantern" },
-  { color: "#ff6a2b", label: "FIAT-LUX.Swatch.Fire" },
-  { color: "#a8c8ff", label: "FIAT-LUX.Swatch.Moonlight" },
-  { color: "#6ad7ff", label: "FIAT-LUX.Swatch.Arcane" },
-  { color: "#8dff8a", label: "FIAT-LUX.Swatch.WillOWisp" },
-  { color: "#c77dff", label: "FIAT-LUX.Swatch.Shadow" },
-  { color: "#ff4d4d", label: "FIAT-LUX.Swatch.Infernal" }
-];
-
-function hsvToHex(h, s, v) {
-  const f = (n) => {
-    const k = (n + h / 60) % 6;
-    return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))));
-  };
-  return `#${[f(5), f(3), f(1)].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
-}
-
-function hexToHsv(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255);
-  const max = Math.max(r, g, b);
-  const d = max - Math.min(r, g, b);
-  let h = 0;
-  if (d) {
-    if (max === r) h = ((g - b) / d) % 6;
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-  }
-  return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max };
-}
-
-/** Aceita "#rrggbb", "rrggbb" ou "rgb(r, g, b)" (formato que alguns navegadores devolvem no conta-gotas). */
+/** Aceita "#rrggbb", "rrggbb" ou "rgb(r, g, b)". */
 function parseColor(value) {
   const rgb = String(value ?? "").match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
   if (rgb) return `#${rgb.slice(1, 4).map((c) => Number(c).toString(16).padStart(2, "0")).join("")}`;
   return normalizeColor(value);
 }
 
-/** Desenha a roda: matiz no ângulo, saturação no raio, brilho máximo. */
-function drawWheel(canvas) {
-  const size = canvas.width;
-  const r = size / 2;
-  const ctx = canvas.getContext("2d");
-  const img = ctx.createImageData(size, size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const dx = x + 0.5 - r;
-      const dy = y + 0.5 - r;
-      const d = Math.hypot(dx, dy);
-      if (d > r) continue;
-      const hex = hsvToHex((Math.atan2(dy, dx) * 180) / Math.PI + 360, d / r, 1);
-      const n = parseInt(hex.slice(1), 16);
-      const i = (y * size + x) * 4;
-      img.data[i] = (n >> 16) & 255;
-      img.data[i + 1] = (n >> 8) & 255;
-      img.data[i + 2] = n & 255;
-      img.data[i + 3] = Math.round(255 * Math.min(1, r - d)); // borda suave
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-}
-
-/** Liga a roda, o conta-gotas, as amostras e a barra de intensidade aos campos do formulário. */
-function activateColorPicker(root, onResize) {
-  const input = root.querySelector('input[name="color"]');
-  const preview = root.querySelector(".fiat-lux-preview");
-  const wheel = root.querySelector(".fiat-lux-wheel canvas");
-  const marker = root.querySelector(".fiat-lux-wheel .marker");
+/** Mantém o campo HEX, o seletor de cor nativo e a barra de intensidade em sincronia. */
+function activateColorPicker(root) {
+  const text = root.querySelector('input[name="color"]');
+  const picker = root.querySelector(".fiat-lux-color-picker");
   const alpha = root.querySelector('input[name="alpha"]');
   const alphaOut = root.querySelector(".fiat-lux-alpha-value");
-  if (!input || !wheel) return;
+  if (!text || !picker) return;
 
-  drawWheel(wheel);
-
-  const sync = () => {
-    const hex = parseColor(input.value);
-    preview.style.backgroundColor = hex ?? "transparent";
-    preview.classList.toggle("empty", !hex);
-    preview.style.opacity = hex ? 0.35 + 0.65 * Number(alpha.value) : 1;
-    marker.hidden = !hex;
-    if (!hex) return;
-    const { h, s } = hexToHsv(hex);
-    const rad = (h * Math.PI) / 180;
-    marker.style.left = `${50 + 50 * s * Math.cos(rad)}%`;
-    marker.style.top = `${50 + 50 * s * Math.sin(rad)}%`;
-    marker.style.backgroundColor = hex;
+  // Digitar um HEX válido atualiza o seletor; campo vazio = luz sem cor.
+  const fromText = () => {
+    const hex = parseColor(text.value);
+    if (hex) picker.value = hex;
+    picker.classList.toggle("empty", !text.value.trim());
   };
-
-  const setColor = (hex) => {
-    input.value = hex;
-    sync();
-  };
-
-  const pickAt = (event) => {
-    const rect = wheel.getBoundingClientRect();
-    const r = rect.width / 2;
-    const dx = event.clientX - rect.left - r;
-    const dy = event.clientY - rect.top - r;
-    const s = Math.min(1, Math.hypot(dx, dy) / r);
-    setColor(hsvToHex((Math.atan2(dy, dx) * 180) / Math.PI + 360, s, 1));
-  };
-
-  wheel.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    wheel.setPointerCapture(event.pointerId);
-    pickAt(event);
-  });
-  wheel.addEventListener("pointermove", (event) => {
-    if (wheel.hasPointerCapture(event.pointerId)) pickAt(event);
+  text.addEventListener("input", fromText);
+  text.addEventListener("change", () => {
+    const hex = parseColor(text.value);
+    if (hex) text.value = hex;
+    fromText();
   });
 
-  input.addEventListener("input", sync);
-  input.addEventListener("change", () => {
-    const hex = parseColor(input.value);
-    if (hex) input.value = hex;
-    sync();
+  // Escolher no seletor preenche o HEX.
+  picker.addEventListener("input", () => {
+    text.value = picker.value;
+    picker.classList.remove("empty");
   });
+  fromText();
 
-  root.querySelectorAll(".fiat-lux-swatch").forEach((swatch) =>
-    swatch.addEventListener("click", () => setColor(swatch.dataset.color))
-  );
-
-  const dropper = root.querySelector(".fiat-lux-eyedropper");
-  if (dropper) {
-    if (!("EyeDropper" in window)) dropper.hidden = true;
-    dropper.addEventListener("click", async () => {
-      try {
-        const { sRGBHex } = await new window.EyeDropper().open();
-        const hex = parseColor(sRGBHex);
-        if (hex) setColor(hex);
-      } catch {
-        // Usuário cancelou com Esc.
-      }
-    });
+  if (alpha && alphaOut) {
+    const updateAlpha = () => (alphaOut.textContent = `${Math.round(Number(alpha.value) * 100)}%`);
+    alpha.addEventListener("input", updateAlpha);
+    updateAlpha();
   }
-
-  const updateAlpha = () => {
-    alphaOut.textContent = `${Math.round(Number(alpha.value) * 100)}%`;
-    sync();
-  };
-  alpha.addEventListener("input", updateAlpha);
-  updateAlpha();
-
-  root.querySelector(".fiat-lux-picker")?.addEventListener("toggle", () => onResize?.());
 }
 
 async function openRadiusDialog(tokenDoc) {
@@ -338,11 +230,6 @@ async function openRadiusDialog(tokenDoc) {
   const units = tokenDoc.parent?.grid?.units || "";
   const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
   const esc = foundry.utils.escapeHTML ?? ((s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`));
-
-  const swatches = SWATCHES.map(({ color: c, label }) => ({ c, label: esc(t(label)) })).map(
-    (s) => `<button type="button" class="fiat-lux-swatch" data-color="${s.c}" data-tooltip="${s.label}"
-      style="background-color: ${s.c}" aria-label="${s.label}"></button>`
-  ).join("");
 
   const content = `
     <div class="fiat-lux-dialog">
@@ -358,22 +245,11 @@ async function openRadiusDialog(tokenDoc) {
       <div class="form-group">
         <label>${t("FIAT-LUX.Dialog.Color")}</label>
         <div class="fiat-lux-color-row">
-          <span class="fiat-lux-preview"></span>
           <input type="text" name="color" value="${esc(color ?? "")}" placeholder="#ffb347" spellcheck="false">
-          <button type="button" class="fiat-lux-eyedropper" data-tooltip="${t("FIAT-LUX.Dialog.Eyedropper")}"
-            aria-label="${t("FIAT-LUX.Dialog.Eyedropper")}"><i class="fas fa-eye-dropper"></i></button>
+          <input type="color" class="fiat-lux-color-picker" value="${normalizeColor(color) ?? "#ffb347"}"
+            data-tooltip="${t("FIAT-LUX.Dialog.Picker")}" aria-label="${t("FIAT-LUX.Dialog.Picker")}">
         </div>
       </div>
-      <details class="fiat-lux-picker">
-        <summary>${t("FIAT-LUX.Dialog.Wheel")}</summary>
-        <div class="fiat-lux-picker-body">
-          <div class="fiat-lux-wheel">
-            <canvas width="180" height="180"></canvas>
-            <span class="marker"></span>
-          </div>
-          <div class="fiat-lux-swatches">${swatches}</div>
-        </div>
-      </details>
       <div class="form-group">
         <label>${t("FIAT-LUX.Dialog.Alpha")}</label>
         <div class="fiat-lux-alpha-row">
@@ -398,11 +274,7 @@ async function openRadiusDialog(tokenDoc) {
     content,
     rejectClose: false,
     // v13 passa o diálogo; v12 passa o elemento.
-    render: (event, arg) => {
-      const app = arg instanceof HTMLElement ? null : arg;
-      const root = app?.element ?? arg;
-      activateColorPicker(root, () => app?.setPosition({ height: "auto" }));
-    },
+    render: (event, arg) => activateColorPicker(arg instanceof HTMLElement ? arg : arg.element),
     buttons: [
       { action: "light", label: t("FIAT-LUX.Dialog.Apply"), icon: "fas fa-lightbulb", default: true,
         callback: (event, button) => ({ action: "light", config: read(button) }) },

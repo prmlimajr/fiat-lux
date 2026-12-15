@@ -35,7 +35,7 @@
   margin: -0.3rem 0 0;
 }
 
-/* Linha da cor: amostra + HEX + conta-gotas */
+/* Linha da cor: HEX + seletor de cor nativo */
 .fiat-lux-color-row,
 .fiat-lux-alpha-row {
   flex: 2;
@@ -49,94 +49,18 @@
   font-family: monospace;
 }
 
-.fiat-lux-preview {
-  flex: 0 0 1.6rem;
-  height: 1.6rem;
+.fiat-lux-color-row input.fiat-lux-color-picker {
+  flex: 0 0 2.6rem;
+  width: 2.6rem;
+  height: 1.7rem;
+  padding: 1px;
   border-radius: 4px;
-  border: 1px solid rgba(127, 127, 127, 0.6);
-}
-
-.fiat-lux-preview.empty {
-  background: repeating-conic-gradient(#888 0 25%, transparent 0 50%) 50% / 0.6rem 0.6rem;
-}
-
-.fiat-lux-eyedropper {
-  flex: 0 0 auto;
-  width: 2rem;
-  height: 1.6rem;
-  line-height: 1;
-  padding: 0;
-  margin: 0;
-}
-
-.fiat-lux-eyedropper[hidden] {
-  display: none;
-}
-
-/* Roda de cores expansível */
-.fiat-lux-picker summary {
-  cursor: pointer;
-  user-select: none;
-}
-
-.fiat-lux-picker-body {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding-top: 0.6rem;
-}
-
-.fiat-lux-wheel {
-  position: relative;
-  flex: 0 0 180px;
-  width: 180px;
-  height: 180px;
-}
-
-.fiat-lux-wheel canvas {
-  display: block;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  cursor: crosshair;
-  touch-action: none;
-}
-
-.fiat-lux-wheel .marker {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px #000, 0 0 4px rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-}
-
-.fiat-lux-wheel .marker[hidden] {
-  display: none;
-}
-
-.fiat-lux-swatches {
-  display: grid;
-  grid-template-columns: repeat(3, 1.8rem);
-  gap: 0.4rem;
-}
-
-.fiat-lux-swatch {
-  width: 1.8rem;
-  height: 1.8rem;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 
-.fiat-lux-swatch:hover {
-  box-shadow: 0 0 6px currentColor;
-  transform: scale(1.1);
+/* Campo HEX vazio = luz sem cor: o seletor fica esmaecido para indicar isso. */
+.fiat-lux-color-row input.fiat-lux-color-picker.empty {
+  opacity: 0.35;
 }
 
 /* Barra de intensidade */
