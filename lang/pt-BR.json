@@ -21,5 +21,19 @@
   "FIAT-LUX.Settings.Animation.Flame": "Chama",
   "FIAT-LUX.Settings.PlayersCanUse.Name": "Jogadores podem usar",
   "FIAT-LUX.Settings.PlayersCanUse.Hint": "Mostra o botão para jogadores nos tokens que eles controlam. Se desativado, só o Mestre vê o botão.",
-  "FIAT-LUX.InvalidRadius": "Informe raios válidos (números maiores ou iguais a zero)."
+  "FIAT-LUX.InvalidRadius": "Informe raios válidos (números maiores ou iguais a zero).",
+  "FIAT-LUX.Dialog.Wheel": "Roda de cores",
+  "FIAT-LUX.Dialog.Eyedropper": "Conta-gotas: pegar uma cor de qualquer lugar da tela",
+  "FIAT-LUX.Dialog.Alpha": "Intensidade da cor",
+  "FIAT-LUX.Settings.Alpha.Name": "Intensidade da cor padrão",
+  "FIAT-LUX.Settings.Alpha.Hint": "Quanto a cor tinge a luz (0 = sem tingir, 1 = cor máxima).",
+  "FIAT-LUX.Swatch.Torch": "Tocha",
+  "FIAT-LUX.Swatch.Candle": "Vela",
+  "FIAT-LUX.Swatch.Lantern": "Lampião",
+  "FIAT-LUX.Swatch.Fire": "Fogo",
+  "FIAT-LUX.Swatch.Moonlight": "Luar",
+  "FIAT-LUX.Swatch.Arcane": "Arcano",
+  "FIAT-LUX.Swatch.WillOWisp": "Fogo-fátuo",
+  "FIAT-LUX.Swatch.Shadow": "Sombrio",
+  "FIAT-LUX.Swatch.Infernal": "Infernal"
 }
